@@ -1,0 +1,138 @@
+PRAGMA foreign_keys = ON;
+
+-- ============================================================
+-- جدول الكورسات (المرجع الأساسي)
+-- ============================================================
+CREATE TABLE courses (
+    course      VARCHAR(30)   NOT NULL PRIMARY KEY,
+    day_course  INT           NOT NULL,           -- عدد ايام الكورس
+    price       DECIMAL(9, 2) NOT NULL,           -- سعر الكورس
+    descreption TEXT                               -- وصف
+);
+
+-- ============================================================
+-- جدول المعلمين (المرجع الأساسي)
+-- ============================================================
+CREATE TABLE teachers (
+    teacher_id   INTEGER       NOT NULL PRIMARY KEY AUTOINCREMENT,  -- ✅ INTEGER بدل INT
+    username     VARCHAR(20),
+    pass         VARCHAR(20),
+    n1           VARCHAR(40)   NOT NULL,
+    n2           VARCHAR(40),
+    n3           VARCHAR(40),
+    n4           VARCHAR(40)   NOT NULL,
+    phone_number VARCHAR(22)   NOT NULL,
+    email        VARCHAR(100),
+
+    -- C يرمز للمادة مثلا انجلش 1
+    -- S يرمز للشعبة وليس المادة
+    --    يعني ممكن المعلم يدرس انجلش 1 لأكثر من شعبة
+    c1 VARCHAR(30), s1 INT,
+    c2 VARCHAR(30), s2 INT,
+    c3 VARCHAR(30), s3 INT,
+    c4 VARCHAR(30), s4 INT,
+    c5 VARCHAR(30), s5 INT,
+    c6 VARCHAR(30), s6 INT,
+    c7 VARCHAR(30), s7 INT,
+    c8 VARCHAR(30), s8 INT,
+
+    -- ✅ علاقة: كل مادة يدرسها المعلم مرتبطة بجدول courses
+    FOREIGN KEY (c1) REFERENCES courses(course),
+    FOREIGN KEY (c2) REFERENCES courses(course),
+    FOREIGN KEY (c3) REFERENCES courses(course),
+    FOREIGN KEY (c4) REFERENCES courses(course),
+    FOREIGN KEY (c5) REFERENCES courses(course),
+    FOREIGN KEY (c6) REFERENCES courses(course),
+    FOREIGN KEY (c7) REFERENCES courses(course),
+    FOREIGN KEY (c8) REFERENCES courses(course)
+);
+
+-- ============================================================
+-- جدول الشعب / الفصول
+-- ============================================================
+CREATE TABLE classes (
+    course        VARCHAR(30)   NOT NULL,  -- المادة\مقرر وهي ال c
+    section       INT           NOT NULL,  -- الشعبة وهي ال s
+    teacher_id    INT           NOT NULL,  -- المعلم الذي يدرس المادة
+    room_class    VARCHAR(6),              -- رقم القاعة
+    start_course  DATETIME      NOT NULL,  -- تاريخ بداية الكورس
+    revenue       DECIMAL(9, 2),           -- الايرادات من هذه الشعبة
+    count_student INT,                     -- عدد الطلاب في هذه الشعبة
+
+    -- ✅ علاقات
+    FOREIGN KEY (course)     REFERENCES courses(course),
+    FOREIGN KEY (teacher_id) REFERENCES teachers(teacher_id)
+);
+
+-- ============================================================
+-- جدول الطلاب
+-- ============================================================
+CREATE TABLE student (
+    id             VARCHAR(20)  PRIMARY KEY,
+    username       VARCHAR(20),
+    pass           VARCHAR(20),
+    n1             VARCHAR(40)  NOT NULL,
+    n2             VARCHAR(40)  NOT NULL,
+    n3             VARCHAR(40),
+    n4             VARCHAR(40),
+    birth_date     DATETIME,
+    gender         CHAR(1)      NOT NULL CHECK (gender IN ('M', 'F')),
+    phone_number   VARCHAR(21)  NOT NULL,
+    email          VARCHAR(100),
+    course         VARCHAR(30)  NOT NULL,  -- Course ID
+    payment_status VARCHAR(20),
+    cost           DECIMAL(11, 2),
+    teacher_id     INT          NOT NULL,  -- Connect with teacher relationship
+
+    -- ✅ علاقات
+    FOREIGN KEY (course)     REFERENCES courses(course),
+    FOREIGN KEY (teacher_id) REFERENCES teachers(teacher_id)
+);
+
+-- ============================================================
+-- جدول الديون
+-- ============================================================
+CREATE TABLE debts (
+    id_student   VARCHAR(20)   NOT NULL,
+    course       VARCHAR(30)   NOT NULL,
+    total_amount DECIMAL(9, 2),
+    amount_paid  DECIMAL(9, 2),
+    balance      DECIMAL(9, 2),
+    descreption  TEXT,
+
+    -- ✅ علاقات
+    FOREIGN KEY (id_student) REFERENCES student(id),
+    FOREIGN KEY (course)     REFERENCES courses(course)
+);
+
+-- ============================================================
+-- جدول الإيرادات
+-- ============================================================
+CREATE TABLE revenue (
+    serial_number    INTEGER       PRIMARY KEY AUTOINCREMENT,  -- ✅ INTEGER بدل INT
+    studentID        VARCHAR(20)   NOT NULL,
+    transaction_date DATE          NOT NULL,
+    phone_number     VARCHAR(21)   NOT NULL,
+    coursepk         VARCHAR(30)   NOT NULL,
+    bank_transfer    DECIMAL(11, 2),
+    cash             DECIMAL(11, 2),
+    pos_card         DECIMAL(11, 2),
+    notes            TEXT,
+
+    -- ✅ علاقات
+    FOREIGN KEY (studentID) REFERENCES student(id),
+    FOREIGN KEY (coursepk)  REFERENCES courses(course)
+);
+
+-- ============================================================
+-- جدول المصروفات (لا علاقات خارجية مطلوبة)
+-- ============================================================
+CREATE TABLE expenses (
+    serial_number    INTEGER       PRIMARY KEY AUTOINCREMENT,  -- ✅ INTEGER بدل INT
+    description      TEXT,
+    expense_transfer DECIMAL(11, 2),
+    expense_cash     DECIMAL(11, 2),
+    expense_card     DECIMAL(11, 2),
+    expense_notes    TEXT,
+    transaction_date DATE
+);
