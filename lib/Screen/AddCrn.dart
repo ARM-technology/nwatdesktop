@@ -1,3 +1,124 @@
+
+import 'package:drift/drift.dart' hide Column;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../DB/Database.dart';
+import '../StateManagment/Riverpod.dart'; // تأكد من المسار الصحيح
+
+class CourseManagementScreen extends ConsumerStatefulWidget {
+  @override
+  _CourseManagementScreenState createState() => _CourseManagementScreenState();
+}
+
+class _CourseManagementScreenState extends ConsumerState<CourseManagementScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _daysController = TextEditingController();
+  final _priceController = TextEditingController();
+  final _descController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    final db = ref.watch(databaseProvider);
+
+    return Scaffold(
+
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            // --- قسم إضافة كورس جديد ---
+            Card(
+              elevation: 4,
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Form(
+                  key: _formKey,
+                  child: Wrap( // Wrap مناسب لشاشات سطح المكتب لتوزيع العناصر
+                    spacing: 20,
+                    runSpacing: 10,
+                    children: [
+                      SizedBox(width: 200, child: TextFormField(controller: _nameController, decoration: InputDecoration(labelText: "اسم الكورس"), validator: (v) => v!.isEmpty ? "مطلوب" : null)),
+                      SizedBox(width: 100, child: TextFormField(controller: _daysController, decoration: InputDecoration(labelText: "عدد الأيام"), keyboardType: TextInputType.number)),
+                      SizedBox(width: 100, child: TextFormField(controller: _priceController, decoration: InputDecoration(labelText: "السعر"), keyboardType: TextInputType.number)),
+                      SizedBox(width: 300, child: TextFormField(controller: _descController, decoration: InputDecoration(labelText: "الوصف"))),
+                      ElevatedButton.icon(
+                        icon: Icon(Icons.add),
+                        label: Text("إضافة كورس"),
+                        onPressed: () async {
+                          if (_formKey.currentState!.validate()) {
+                            await db.into(db.courses).insert(CoursesCompanion.insert(
+                              course: _nameController.text,
+                              dayCourse: int.parse(_daysController.text),
+                              price: double.parse(_priceController.text),
+                              descreption: Value(_descController.text),
+                            ));
+                            _formKey.currentState!.reset();
+                            setState(() {}); // لتحديث الجدول
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 20),
+            // --- قسم جدول البيانات ---
+            Expanded(
+              child: FutureBuilder<List<Course>>(
+                future: db.select(db.courses).get(),
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
+                  final list = snapshot.data!;
+                  return Card(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.vertical,
+                      child: DataTable(
+                        columns: [
+                          DataColumn(label: Text("اسم الكورس")),
+                          DataColumn(label: Text("الأيام")),
+                          DataColumn(label: Text("السعر")),
+                          DataColumn(label: Text("إجراءات")),
+                        ],
+                        rows: list.map((item) => DataRow(cells: [
+                          DataCell(Text(item.course)),
+                          DataCell(Text(item.dayCourse.toString())),
+                          DataCell(Text(item.price.toString())),
+                          DataCell(Row(
+                            children: [
+                              IconButton(icon: Icon(Icons.edit, color: Colors.blue), onPressed: () => _editCourse(item)),
+                              IconButton(icon: Icon(Icons.delete, color: Colors.red), onPressed: () async {
+                                await (db.delete(db.courses)..where((t) => t.course.equals(item.course))).go();
+                                setState(() {});
+                              }),
+                            ],
+                          )),
+                        ])).toList(),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _editCourse(Course course) {
+    // منطق التعديل (فتح Dialog وتعبئة البيانات)
+  }
+}
+
+
+
+
+
+/*
+
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -298,3 +419,6 @@ Widget _saveButton(String label, VoidCallback onTap) => Align(
     ),
   ),
 );
+
+
+*/

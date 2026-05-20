@@ -67,4 +67,27 @@ controller: controllText,
   }
 
 
+
+  Widget buildCustomDropdown<T>({
+    required String label,               // النص اللي يظهر (Label)
+    required T? value,                   // القيمة المختارة الحالية
+    required Map<T, dynamic> dataMap,    // الماب اللي بنجيب منها البيانات
+    required String Function(T key) itemLabelBuilder, // كيف شكل النص اللي بيظهر داخل الخيارات
+    required void Function(T? newValue) onChanged,    // وش يصير لما نختار
+  }) {
+    return DropdownButtonFormField<T>(
+      value: value,
+      decoration: Appstyle().TextField_Style(label),
+      isExpanded: true,
+      items: dataMap.keys.map((T key) {
+        return DropdownMenuItem<T>(
+          value: key,
+          child: Text(itemLabelBuilder(key), textDirection: TextDirection.rtl),
+        );
+      }).toList(),
+      onChanged: onChanged,
+    );
+  }
+
+
 }

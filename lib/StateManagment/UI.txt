@@ -1,0 +1,703 @@
+{
+
+PRAGMA foreign_keys = ON;
+
+-- ============================================================
+-- جدول الكورسات (المرجع الأساسي)
+-- ============================================================
+CREATE TABLE courses (
+    course      VARCHAR(30)   NOT NULL PRIMARY KEY,
+    day_course  INT           NOT NULL,           -- عدد ايام الكورس
+    price       DECIMAL(9, 2) NOT NULL,           -- سعر الكورس
+    descreption TEXT                               -- وصف
+);
+
+-- ============================================================
+-- جدول المعلمين (المرجع الأساسي)
+-- ============================================================
+CREATE TABLE teachers (
+    teacher_id   INTEGER       NOT NULL PRIMARY KEY AUTOINCREMENT,  -- ✅ INTEGER بدل INT
+    username     VARCHAR(20),
+    pass         VARCHAR(20),
+    n1           VARCHAR(40)   NOT NULL,
+    n2           VARCHAR(40),
+    n3           VARCHAR(40),
+    n4           VARCHAR(40)   NOT NULL,
+    phone_number VARCHAR(22)   NOT NULL,
+    email        VARCHAR(100),
+
+    -- C يرمز للمادة مثلا انجلش 1
+    -- S يرمز للشعبة وليس المادة
+    --    يعني ممكن المعلم يدرس انجلش 1 لأكثر من شعبة
+    c1 VARCHAR(30), s1 INT,
+    c2 VARCHAR(30), s2 INT,
+    c3 VARCHAR(30), s3 INT,
+    c4 VARCHAR(30), s4 INT,
+    c5 VARCHAR(30), s5 INT,
+    c6 VARCHAR(30), s6 INT,
+    c7 VARCHAR(30), s7 INT,
+    c8 VARCHAR(30), s8 INT,
+
+    -- ✅ علاقة: كل مادة يدرسها المعلم مرتبطة بجدول courses
+    FOREIGN KEY (c1) REFERENCES courses(course),
+    FOREIGN KEY (c2) REFERENCES courses(course),
+    FOREIGN KEY (c3) REFERENCES courses(course),
+    FOREIGN KEY (c4) REFERENCES courses(course),
+    FOREIGN KEY (c5) REFERENCES courses(course),
+    FOREIGN KEY (c6) REFERENCES courses(course),
+    FOREIGN KEY (c7) REFERENCES courses(course),
+    FOREIGN KEY (c8) REFERENCES courses(course)
+);
+
+-- ============================================================
+-- جدول الشعب / الفصول
+-- ============================================================
+CREATE TABLE classes (
+    course        VARCHAR(30)   NOT NULL,  -- المادة\مقرر وهي ال c
+    section       INT           NOT NULL,  -- الشعبة وهي ال s
+    teacher_id    INT           NOT NULL,  -- المعلم الذي يدرس المادة
+    room_class    VARCHAR(6),              -- رقم القاعة
+    start_course  DATETIME      NOT NULL,  -- تاريخ بداية الكورس
+    revenue       DECIMAL(9, 2),           -- الايرادات من هذه الشعبة
+    count_student INT,                     -- عدد الطلاب في هذه الشعبة
+
+    -- ✅ علاقات
+    FOREIGN KEY (course)     REFERENCES courses(course),
+    FOREIGN KEY (teacher_id) REFERENCES teachers(teacher_id)
+);
+
+-- ============================================================
+-- جدول الطلاب
+-- ============================================================
+CREATE TABLE student (
+    id             VARCHAR(20)  PRIMARY KEY,
+    username       VARCHAR(20),
+    pass           VARCHAR(20),
+    n1             VARCHAR(40)  NOT NULL,
+    n2             VARCHAR(40)  NOT NULL,
+    n3             VARCHAR(40),
+    n4             VARCHAR(40),
+    birth_date     DATETIME,
+    gender         CHAR(1)      NOT NULL CHECK (gender IN ('M', 'F')),
+    phone_number   VARCHAR(21)  NOT NULL,
+    email          VARCHAR(100),
+    course         VARCHAR(30)  NOT NULL,  -- Course ID
+    payment_status VARCHAR(20),
+    cost           DECIMAL(11, 2),
+    teacher_id     INT          NOT NULL,  -- Connect with teacher relationship
+
+    -- ✅ علاقات
+    FOREIGN KEY (course)     REFERENCES courses(course),
+    FOREIGN KEY (teacher_id) REFERENCES teachers(teacher_id)
+);
+
+-- ============================================================
+-- جدول الديون
+-- ============================================================
+CREATE TABLE debts (
+    id_student   VARCHAR(20)   NOT NULL,
+    course       VARCHAR(30)   NOT NULL,
+    total_amount DECIMAL(9, 2),
+    amount_paid  DECIMAL(9, 2),
+    balance      DECIMAL(9, 2),
+    descreption  TEXT,
+
+    -- ✅ علاقات
+    FOREIGN KEY (id_student) REFERENCES student(id),
+    FOREIGN KEY (course)     REFERENCES courses(course)
+);
+
+-- ============================================================
+-- جدول الإيرادات
+-- ============================================================
+CREATE TABLE revenue (
+    serial_number    INTEGER       PRIMARY KEY AUTOINCREMENT,  -- ✅ INTEGER بدل INT
+    studentID        VARCHAR(20)   NOT NULL,
+    transaction_date DATE          NOT NULL,
+    phone_number     VARCHAR(21)   NOT NULL,
+    coursepk         VARCHAR(30)   NOT NULL,
+    bank_transfer    DECIMAL(11, 2),
+    cash             DECIMAL(11, 2),
+    pos_card         DECIMAL(11, 2),
+    notes            TEXT,
+
+    -- ✅ علاقات
+    FOREIGN KEY (studentID) REFERENCES student(id),
+    FOREIGN KEY (coursepk)  REFERENCES courses(course)
+);
+
+-- ============================================================
+-- جدول المصروفات (لا علاقات خارجية مطلوبة)
+-- ============================================================
+CREATE TABLE expenses (
+    serial_number    INTEGER       PRIMARY KEY AUTOINCREMENT,  -- ✅ INTEGER بدل INT
+    description      TEXT,
+    expense_transfer DECIMAL(11, 2),
+    expense_cash     DECIMAL(11, 2),
+    expense_card     DECIMAL(11, 2),
+    expense_notes    TEXT,
+    transaction_date DATE
+);
+
+}
+
+
+
+
+table courses :
+جدول الكورس المهمه فيه انك تضيف الكورسات وعدد ايام الكورس مثلا مده الكورس هذا 20 يوم مده الكورس هذا 30 يوم كذلك السعر ووصف للكورس هذا تمام فقط لا غير هذا الواجهه الخاصه باضافه الكورس. ويكون قابل للتعديل لان يكون جدول تحت فيه كل الكورسات يجبها من الداتا باز من جدول الكورس تمام ويكون في قلم بحيث انه يعدل مثلا السعر يعدل كذا يعدل كذا فهمت علي.
+
+
+TABLE teachers:
+طبعا الحين نجي للواجهه الخاصه في المعلم طبعا واجهه اضافه معلم واضافه ماده يكونون بنفس الواجهه ولكن بجنب بعض اضافه المعلم البيانات الاساسيه لازم يعبيه اللي هي الاسم الاول والاسم الثاني والاسم الثالث والاسم الرابع كذلك رقم الجوال هذه الاجباريه اما الاختياريه اللي هي يوزر نيم وباسورد وايميل هذه اختياري.
+
+
+
+TABLE classes:
+طبعا الحين نجي للدمج بين المعلم والماده اللي يسمون الكلاسيز او الشعب او الفصول تمام الفكره ايش انه يجيب اسم الماده وينشا له السكشن اللي هو شعبه رقم الشعبه يكون رقم عدد تمام مثلا يقول رقم الشعبه واحده رقم الشعبه خمسه رقم الشعبه 55 اياكم ويختار معلم يكون فيه هذه الواجهه اللي هي الربط بينها وجدول الشعب هذه واجهه اضافه جدول شعب الواجهه هذه يكون فيها لست او دروب يعني يختار الماده والضروب ثاني يختار المعلم تمام فيربطهم مع بعض يضيف السكشن بالواجهه اللي هو الشعبه ويضيف في الغرفه او المقرر الكلاس حقه مثلا غرفه رقم خمسه غرفه رقم سته او غرفه اي 15 فانا ضفته بارتشار سكس حبات الله كذلك بدايه المقرر هذا او بدايه الكورس هذا البدايه حقته وكذلك الايرادات من الشعبه هذه كل الشعبه لها ايرادات الايرادات طبعا اول ما تنشاه راح يكون صفر والكاونت ستودنت اللي هو عدد الطلاب طب انا اول ما تنشا راح تكون صفر يعني فما راح تكون قيمه افتراضيه له صفر تمام الشيء الثاني اذا انا اضفت معلم فراح يروح التغيير الجدول المعلم راح ينضاف بس هي مثلا اذا هو ما عنده ولا ماده. يكون السي 1 اسم الماده اللي هي الكورس والاس 1 اسمه السكشن اللي هو السكشن اللي بجدوله تمام كحد اقصى ثمن كلاس او ثمان يعني كورسات يدرسها.  و يكون جدول تحت يظهره بحيث اذا يبي يعدل بكلاس معين 
+
+
+TABLE student  :
+الحين عندنا الواجهه الخاصه باضافه الطالب طالب جديد تمام فراح يكون الاي دي اللي هو بالواجهه اللي هو رقم الهويه تمام وراح يكون الاسم الاول والثاني والثالث والرابع اجباري طبعا وتاريخ الميلاد اجباري والجندر اللي هو الجنس حقه ذكر او انثى ام ار اف اللي هو ام فيميل او اف في ميل تمام وكذلك راح يكون رقم الجوال اجباري الايميل اختياري الكورس راح يكون اجباري طبعا الكورس راح يختار يضغط على الدروب والدروب هذا يجيب به من الكلاسيز في جدول.
+يجيب البيانات من جدول الكراسيز تمام ويظهره تمام يظهره بالنموذج التسجيل للطالب او واجهه التسجيل للطالب تمام وكذلك حاله الدفع البيمنت ستيت راح يكون يعني اقساط او تم الدفع تمام فهذه الحاله راح تكون والكوست طبعا من الكلاسز نفس الكلاسز هذا راح يجيب الكوست يعني من نفس مستندات مو يجيب الماده من الكراسيز بدروب راح يجي معه سعر كل مقرر فراح يظهر الكوست ما يكون مربع بالواجهه حق التسجيل الطالب يظهر الكوست عاد يقدر يعدل ينقص يزود اد ما عنده مشكله فهمت علي ولكن راح يجي مع الكورسز الكوست حقه من الكلاسيز نفس الكلاسيس. فهمت ومن نفس الكلاسيز فيه التيتشر عادي او ايدي المعلم فمجرد ما يضغط على دروب راح يظهر الاسم. حق الكورسات الموجوده ويختار الكورس مجرد ما يختاره راح يظهر في التكست فيلد تحت الكوست اللي هو السعر والمعلم اللي يدرس الماده هذه فهمت علي واذا ضغط حفظ خلاص راح تروح وتنحفظ في استيودنت وراح يعدل على الكلاسيز الكونتس راح تزيد واحد والايرادات حقت هذه الشعبه بالكلاسس راح يزيد نفس المبلغ حق الكوست هذا فهمت علي. طبعا الكوست نفس ما قلت لكن معليش انا غلطت راح يجي من جدول الكورس تمام راح يجي من جدول الكورس الكوست. فهو الكورسات راح تيجي من الكلاسيز وعن طريق الكورس الموجود في الكلاسر راح يجيب الكوست او السعر الكورس هذا راح يحطه في الكوست اما التيتشر ايدي فراح يجيبه من نفس جدول الكراسيز.
+
+TABLE debts:
+طبعا الواجهه الخاصه بالديون طبعا من نفس الاضافه حق الطالب مو اذا انت جيت تضيف الطالب اذا انت اخترت اقساط او تقسيط فالفلوس فراح يظهر خانه صندوق نص التقسيط الشهري او رقم تقسيط الشهري تمام فانت تحت مثلا كل ثلاثه شهور يقص ب 300 ريال تمام يكون التقسيط مثلا. شو اسمه؟ يكون مثلا تقسيط مثلا 300 ريال كل شهر فراح يخصم ال 300 من مبلغ الكامل الخاص بالكورس اللي هو الكوست تمام فراح يخصم منه وراح يظهره يعني. فراح يتخزن في جدول الديبت الاسم الطالب والكورس حقه والمبلغ الكامل مثلا 1600 والدسكربشن ملاحظه عليه يعني والمبلغ اللي سدده طبعا فراح يتخزن كله بالجدول المديونيات تمام هذا كله عن طريق الواجهه الخاصه بالطالب يعني اذا جاي بيضيف طالب اذا اختار اقساط او تقصيد فراح يضيفه بالجدول هذا البيانات هذه قصدي راح يضيف فهمت علي.
+
+
+TABLE revenue:
+طبعا جدول الايرادات او الواجهه الخاصه بالايرادات طبعا مجرد ما تضيف الطالب فهو راح يضيف الطالب اساسا راح يضيف الهويه او رقم الهويه خاص بالطالب تمام وراح يضيف كذلك رقم جوال الطالب والكورس حق الطالب اللي هو البي كي الكورس حق الطالبه ويدرس به تمام والتحويلات حقتي مثلا اذا هو الدفع بالبطاقه مدى تمام فراح يصير في البوس كارد اما اذا الدفع كاش فراح يصير المبلغ في الكاش اما اذا دفع بالبنك ترانسفور اللي هو تحويل بنكي راح يصير المبلغ في البنك ترانسفير تمام كذلك النوت راح يكون في ملاحظه عليه يعني مثلا اذا هو يبي يصير اقساط فراح نكتب ملاحظه انه اقساط او كذا وهذه الخيارات الثلاثه اللي هو الدفع بنك او كاش او كذا بنفس النموذج حق تسجيل الطالب حق الدفع تمام. نفس النموذج. راح يكون يختار يا تحويل بنكي يا دفع كاش يا مدى.  مع جدول مخصص لعرض بيانات الجدول اليوميه كامل و القدره على التعديل    
+
+
+TABLE expenses:
+طبعا عندنا هنا الواجهه الخاصه بالمصروفات حقه المعهد فالمصروفات هذه يعني مثلا في خراب للمكيف في شيء في امور مثل كذا فراح يمنى ما راح راح يحط المصروفات في هذا الجدول عن طريق الواجهه هذا فانشى واجهه حيث انك تضيف المصروفات هذه والواجهه لازم تكون تملا الخيارات هذه بالكامل فهمت علي الخيارات اللي انا راح احدده بالكامل. ما عدا السيريال نمبر يعني كل شيء بالجدول ما عدا السريال نمبر فهمت علي. 
+
+
+
+
+تفاصيل اكثر   :   
+
+الطالب من الكلاسيس بس السعر و مدة الكورس من courses  فهمت؟                              الباقي من الكلاسيس بس السعر و مدة الكورس من الكورسيز  اما تاريخ بداية الكورس و المعلم و الماده  ...الخ من الكلاسيس       ,         جدول الديون debts
+هل ينحفظ فقط إذا كان الطالب تقسيط؟
+وهل amount_paid يكون:
+
+المبلغ المدفوع الآن فقط
+أو مجموع المدفوعات كلها
+أو أول دفعة مع باقي الأقساط؟             نعم اذا كان تقسيط           و الامونت بايد  ينحفظ فيه المبلغ الي تم دفعه يعني مثلا الشهر  ذا دفع 200 و كذا يزيد فهمت من الاجمالي        ,                       جدول الإيرادات revenue
+هل كل عملية دفع للطالب تنسجل كسطر جديد؟
+ولا تبغى تحديث نفس السجل لو انعدل الدفع؟   ينسجل كسجل جديد  عادي او اذا في تعارض او مشكله فعادي يضاف له او يعدله            ,                    4- واجهة المعلم                  نعم مسموح التعديل +  لحالها            واجهة مستقله        ,          واجهة الشعب classes
+لما تختار المادة والمعلم، هل لازم النظام يتأكد أن المعلم يدرّس هذه المادة أصلاً من جدول teachers؟
+لأن هذا مهم حتى ما يصير ربط خاطئ.                                                  اي نعم + اذا تم اضافة مادة له  يتم اضافة الكورس + الشعبة في c,s     عنده رصيد من c1,s1 إلى c8,s8         ,         تعديل البيانات
+في الجداول كلها، هل التعديل مسموح لكل الحقول؟
+أو فيه حقول تمنع التعديل بعد الحفظ مثل رقم الهوية أو بداية الكورس؟      نعم مسموح وهذا شيء اساسي    يكون في جدول مخصص لطلاب و صندوق بحث برقم الهويه     و يمدي يعدل و كذالك واجهة ثانيه   للمعلمين و ثالثه  للكلاسيس و رابعه للكورسيس و 5 للايرادات و 6 للنفقات و 7 للكلاسيس       بحيث يكون قابل لتعديل   
+
+
+
+
+
+
+
+
+
+prompt : 
+Create a complete professional Institute Management System UI using Flutter Desktop for Windows only.
+
+Tech Stack Requirements:
+
+* Framework: Flutter
+* Platform: Windows Desktop only
+* Architecture: Clean Architecture
+* State Management: Provider / Riverpod / Bloc (modern scalable architecture)
+* Database Communication: ORM only
+* RTL Arabic UI support
+* Material 3 Design
+* Responsive desktop layout
+* Production-quality admin dashboard UI
+
+The application is a complete institute/student management system.
+
+The system manages:
+
+* Courses
+* Teachers
+* Classes / Sections
+* Students
+* Debts / Installments
+* Revenue
+* Expenses
+
+---
+
+## Global UI/UX Requirements
+
+The UI must:
+
+* Be fully Arabic RTL
+* Use modern admin dashboard design
+* Use sidebar navigation
+* Use Material 3 widgets
+* Be optimized for desktop screens
+* Have professional institute/school styling
+* Include:
+
+  * Forms
+  * Data tables
+  * Search bars
+  * Filters
+  * Dialogs
+  * Date pickers
+  * Dropdowns
+  * Validation messages
+  * Success/error snackbars
+  * Edit/Delete actions
+  * Pagination tables
+
+Design Style:
+
+* Clean spacing
+* Soft modern colors
+* Professional typography
+* Dashboard cards
+* Rounded containers
+* Desktop optimized layouts
+* Not mobile-first design
+* Not e-commerce styling
+
+---
+
+## Database Communication
+
+Use ORM for all database operations.
+
+Requirements:
+
+* No raw SQL inside UI logic
+* Use models/entities
+* Repository pattern
+* Service layer
+* CRUD operations through ORM
+* Strong separation between UI and data layer
+
+---
+
+## Application Structure
+
+Generate:
+
+* Sidebar navigation
+* Main dashboard screen
+* Separate pages/modules for each table
+* Reusable components
+* Reusable table widgets
+* Reusable form fields
+* Validation utilities
+
+---
+
+1. Courses Module (`courses`)
+
+---
+
+Create a complete course management page.
+
+Fields:
+
+* Course Name
+* Course Duration (days)
+* Price
+* Description
+
+Features:
+
+* Add course
+* Edit course
+* Delete course
+* Search courses
+* Courses table
+
+Table Columns:
+
+* Course Name
+* Duration
+* Price
+* Description
+* Actions
+
+UI Requirements:
+
+* Input form card
+* Data table below
+* Edit icon button
+* Delete button
+* Search field
+* Desktop table layout
+
+---
+
+2. Teachers Module (`teachers`)
+
+---
+
+Create a complete teachers management page.
+
+Required Fields:
+
+* First Name
+* Second Name
+* Third Name
+* Fourth Name
+* Phone Number
+
+Optional Fields:
+
+* Username
+* Password
+* Email
+
+Features:
+
+* Add teacher
+* Edit teacher
+* Search teacher
+* Assign courses
+* Display assigned courses
+* Manage sections
+
+Teacher Logic:
+
+* A teacher can have up to 8 course/section pairs
+* Display course-slot mapping clearly
+* Editable assignments
+
+Teachers Table Columns:
+
+* Full Name
+* Phone Number
+* Username
+* Email
+* Assigned Courses
+* Sections
+* Actions
+
+UI Layout:
+
+* Teacher form
+* Adjacent assignment section
+* Teachers table
+
+---
+
+3. Classes / Sections Module (`classes`)
+
+---
+
+This is the core module of the system.
+
+The page manages:
+
+* Course
+* Teacher
+* Section
+* Classroom
+* Start Date
+* Revenue
+* Student Count
+
+Features:
+
+* Add class
+* Edit class
+* Delete class
+* Search classes
+
+Form Inputs:
+
+* Course dropdown from `courses`
+* Teacher dropdown from `teachers`
+* Section Number
+* Classroom Number
+* Course Start Date
+
+Auto Default Values:
+
+* Revenue = 0
+* Student Count = 0
+
+Critical Validation:
+When selecting a course and teacher:
+
+* Verify teacher teaches this course
+* If valid → allow save
+* If invalid → show warning dialog and block save
+
+After Saving:
+
+* Insert class record
+* Update teacher course/section slots:
+
+  * c1,s1 → c8,s8
+* Use first available slot automatically
+
+Classes Table Columns:
+
+* Course
+* Teacher
+* Section
+* Classroom
+* Start Date
+* Revenue
+* Student Count
+* Actions
+
+Important:
+This module is the primary source for student registration.
+
+---
+
+4. Students Module (`student`)
+
+---
+
+Create a complete student registration module.
+
+Important Logic:
+Students do NOT select courses directly.
+
+Students select a class from `classes`.
+
+The selected class automatically provides:
+
+* Course
+* Teacher
+* Section
+* Course Start Date
+
+Required Fields:
+
+* National ID
+* First Name
+* Second Name
+* Third Name
+* Fourth Name
+* Birth Date
+* Gender
+* Phone Number
+
+Optional Fields:
+
+* Email
+* Username
+* Password
+
+Class Selection Logic:
+When selecting a class:
+Automatically fetch:
+
+* Course Name
+* Teacher
+* Start Date
+* Course Price from `courses`
+* Course Duration from `courses`
+
+Payment Options:
+
+* Fully Paid
+* Installment
+
+If Fully Paid:
+
+* Save student
+* Create revenue record
+* Increase class revenue
+* Increase student count
+
+If Installment:
+Show additional fields:
+
+* Current Payment Amount
+* Installment Notes
+
+Then:
+
+* Create debt record
+* `amount_paid` stores current payment only
+* `balance` auto-calculates remaining amount
+
+Students Table Features:
+
+* Search by National ID
+* Edit student
+* Payment status
+* Linked class display
+* Full students table
+
+---
+
+5. Debts Module (`debts`)
+
+---
+
+Create a debt/installment management page.
+
+Features:
+
+* Show installment students only
+* Edit installment payments
+* Increase amount_paid with every payment
+* Auto-update balance
+* Search and filters
+
+Table Columns:
+
+* Student Name
+* National ID
+* Course
+* Total Amount
+* Paid Amount
+* Remaining Balance
+* Notes
+* Actions
+
+UI Requirements:
+
+* Financial table design
+* Installment tracking UI
+* Desktop optimized layout
+
+---
+
+6. Revenue Module (`revenue`)
+
+---
+
+Create a revenue management page.
+
+Business Logic:
+Every payment transaction creates a new revenue record.
+
+Payment Methods:
+
+* Bank Transfer
+* Cash
+* POS Card
+
+Features:
+
+* Daily revenue table
+* Edit revenue
+* Search by National ID
+* Date filtering
+
+Revenue Table Columns:
+
+* Student ID
+* Student Name
+* Course
+* Payment Method
+* Amount
+* Transaction Date
+* Notes
+
+Important:
+Multiple revenue records can exist for the same student.
+
+---
+
+7. Expenses Module (`expenses`)
+
+---
+
+Create a complete expenses management page.
+
+Fields:
+
+* Description
+* Transfer Amount
+* Cash Amount
+* Card Amount
+* Notes
+* Transaction Date
+
+Features:
+
+* Add expense
+* Edit expense
+* Delete expense
+* Search expenses
+* Filter by date
+
+UI Requirements:
+
+* Financial form layout
+* Expenses table
+* Edit/Delete actions
+
+---
+
+8. Main Dashboard
+
+---
+
+Create a main desktop dashboard screen containing:
+
+* Sidebar navigation
+* Dashboard summary cards
+* Quick statistics
+* Navigation to:
+
+  * Students
+  * Teachers
+  * Courses
+  * Classes
+  * Revenue
+  * Expenses
+  * Debts
+
+Dashboard Widgets:
+
+* Total Students
+* Total Revenue
+* Total Expenses
+* Active Classes
+* Installment Students
+* Course Statistics
+
+---
+
+## Flutter Desktop Technical Requirements
+
+Use:
+
+* DataTable or advanced desktop tables
+* Desktop dialogs
+* Desktop date pickers
+* Adaptive layouts
+* Scrollable sections
+* Reusable widgets
+* Modular architecture
+
+Generate:
+
+* Models
+* Services
+* Repositories
+* ORM entity mappings
+* Providers/Controllers/ViewModels
+* Clean folder structure
+
+---
+
+## Important System Logic
+
+* Students depend on `classes`
+* Course price and duration come from `courses`
+* Teacher and start date come from `classes`
+* Teacher slots (`c1,s1 → c8,s8`) update automatically
+* Editing is allowed across all modules
+* Every module contains management table + form
+
+---
+
+## Final Goal
+
+Generate a professional production-ready Flutter Windows Desktop institute management system UI with modern admin dashboard architecture, ORM integration structure, Arabic RTL support, and scalable reusable components.

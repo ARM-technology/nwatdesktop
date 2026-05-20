@@ -26,6 +26,17 @@ final selectPymantProvider = StateProvider<String?>((ref) => null);
 
 final selectTeacherProvider = StateProvider<String?>((ref) => null);
 
+
+// بروفريدر لماب الكورسات
+final coursesMapProvider = StateProvider<Map<String, Course>>((ref) => {});
+
+// بروفريدر لماب المعلمين
+final teachersMapProvider = StateProvider<Map<int, Teacher>>((ref) => {});
+
+// بروفريدر لماب الشعب (تأكد من استخدام النوع ClassesData أو الاسم المولد عندك)
+final classesMapProvider = StateProvider<Map<int, ClassesData>>((ref) => {});
+
+
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase(_openConnection());
   ref.onDispose(() => db.close());

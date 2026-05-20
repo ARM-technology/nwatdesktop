@@ -6,6 +6,7 @@ class ClassWithDetails {
   final double price;
   final int durationDays;
   final DateTime startDate;
+  final String? roomName;
 
   ClassWithDetails({
     required this.teacherId,
@@ -15,6 +16,7 @@ class ClassWithDetails {
     required this.price,
     required this.durationDays,
     required this.startDate,
+    required  this.roomName,
   });
 
   // لعرض النص داخل الدروب داون

@@ -12,6 +12,11 @@ part 'Database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(QueryExecutor e) : super(e);
 
+  Stream<List<TypedResult>> watchClassesBrief() {
+    return (selectOnly(classes)
+      ..addColumns([classes.course, classes.roomClass]))
+        .watch();
+  }
   @override
   int get schemaVersion => 1;
 
@@ -37,6 +42,7 @@ class AppDatabase extends _$AppDatabase {
         price: row.readTable(courses).price,
         durationDays: row.readTable(courses).dayCourse,
         startDate: row.readTable(classes).startCourse,
+        roomName: row.readTable(classes).roomClass,
       );
     }).get();
   }
